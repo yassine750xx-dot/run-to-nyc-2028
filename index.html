@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#11131b"><meta name="description" content="Ton parcours progressif vers le marathon de New York 2028.">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon-192.png"><link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png">
 <title>RUN TO NYC 2028</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
@@ -75,16 +75,18 @@ function id(w,d){return `w${w}-${d}`}
 function countDone(){return data.done.length}
 function allSessions(){return W.flatMap((week,w)=>week.map((s,d)=>({w:w+1,d,s,date:sessionDate(w+1,d)})))}
 function render(){
- const app=$("app"); if(!data.start){app.innerHTML=`<section class="hero"><div class="eyebrow">A journey to the five boroughs</div><h1>THE ROAD<br>TO <em>NEW YORK.</em></h1><p>Douze semaines pour apprivoiser la course. Une foulée après l'autre.</p></section><div class="card" style="margin-top:18px"><h2 style="margin-top:0">Ton départ, ton rythme.</h2><p class="muted" style="font-size:13px;line-height:1.6">Choisis ta date de départ. Ton programme de 12 semaines sera organisé automatiquement les mardis, jeudis et dimanches.</p><label for="start-date">Date de départ souhaitée</label><input id="start-date" type="date" min="${iso(new Date())}"><button class="btn full" id="save-start">Créer mon programme →</button></div>`;$("save-start").onclick=()=>{let v=$("start-date").value;if(!v)return alert("Choisis une date de départ.");data.start=v;save();render()};return}
+ const app=$("app"); if(!data.start){app.innerHTML=`<section class="hero"><div class="eyebrow">A journey to the five boroughs</div><h1>THE ROAD<br>TO <em>NEW YORK.</em></h1><p>Douze semaines pour apprivoiser la course. Une foulée après l'autre.</p></section><div class="card" style="margin-top:18px"><h2 style="margin-top:0">Ton départ, ton rythme.</h2><p class="muted" style="font-size:13px;line-height:1.6">Choisis ta date de départ.
+Ton programme de 12 semaines sera organisé automatiquement les mardis, jeudis et dimanches.</p><label for="start-date">Date de départ souhaitée</label><input id="start-date" type="date" min="${iso(new Date())}"><button class="btn full" id="save-start">Créer mon programme →</button></div>`;$("save-start").onclick=()=>{let v=$("start-date").value;if(!v)return alert("Choisis une date de départ.");data.start=v;save();render()};return}
  const tab=document.querySelector(".tab.active")?.dataset.tab||"home";
  if(tab==="home")home(app);if(tab==="plan")plan(app);if(tab==="journal")journal(app);if(tab==="journey")journey(app);
 }
 function home(app){
  let all=allSessions(),next=all.find(x=>!data.done.includes(id(x.w,x.d))),pct=Math.round(countDone()/36*100);
  app.innerHTML=`<section class="hero"><div class="eyebrow">A journey to the five boroughs</div><h1>THE ROAD<br>TO <em>NEW YORK.</em></h1><p>Pas à pas. Trois rendez-vous par semaine. Un objectif : Central Park.</p></section>
- <div class="stats"><div class="stat"><b>${countDone()}<span style="font-size:15px;color:var(--muted)"> / 36</span></b><small>Séances faites</small></div><div class="stat"><b>${pct}%</b><small>Progression</small></div><div class="stat"><b>12</b><small>Semaines</small></div></div>
+ <div class="stats"><div class="stat"><b>${countDone()}<span style="font-size:15px;color:var(--muted)"> / 36</span></b><small>Séances faites</small></div><div class="stat"><b>${36-countDone()}</b><small>Séances restantes</small></div><div class="stat"><b>${data.journal.reduce((a,e)=>a+(Number(e.km)||0),0).toFixed(1)}</b><small>Km parcourus</small></div><div class="stat"><b>${pct}%</b><small>Progression</small></div></div>
  <div class="section-head"><h2>La prochaine étape</h2><button class="btn ghost" id="edit-date">Modifier départ</button></div>
- ${next?`<div class="card"><div class="row"><span class="pill">Semaine ${next.w}</span><span class="tiny muted">${fmt(next.date,{weekday:"long",day:"numeric",month:"long"})}</span></div><div class="session" style="margin-top:15px"><div class="day">${dayShort[next.d]}</div><div class="desc"><strong>${title(next.s)}</strong><small>${days[next.d]} · ${config(next.s)}</small></div></div><button class="btn full" style="margin-top:17px" id="start-next">Lancer le chronomètre →</button></div>`:`<div class="card"><h2>Programme terminé.</h2><p class="muted">36 séances accomplies. La suite du voyage commence ici.</p></div>`}
+ ${next?`<div class="card"><div class="row"><span class="pill">Semaine ${next.w}</span><span class="tiny muted">${fmt(next.date,{weekday:"long",day:"numeric",month:"long"})}</span></div><div class="session" style="margin-top:15px"><div class="day">${dayShort[next.d]}</div><div class="desc"><strong>${title(next.s)}</strong><small>${days[next.d]} · ${config(next.s)}</small></div></div><button class="btn full" style="margin-top:17px" id="start-next">Lancer le chronomètre →</button></div>`:`<div class="card"><h2>Programme terminé.</h2><p class="muted">36 séances accomplies.
+La suite du voyage commence ici.</p></div>`}
  <div class="section-head"><h2>Ton avancée</h2><span class="tiny muted">${pct}%</span></div><div class="progress"><i style="width:${pct}%"></i></div>
  <h2>Cette semaine</h2>${all.filter(x=>x.w===Math.min(12,next?.w||12)).map(x=>sessionCard(x)).join("")}
  <div class="card soft"><div class="eyebrow">Le cap</div><div style="font:700 25px 'Barlow Condensed';margin:5px 0">NOVEMBRE 2028 · NEW YORK</div><div class="tiny muted">La date officielle de l'édition 2028 sera à confirmer auprès de NYRR.</div></div>`;
@@ -101,7 +103,9 @@ function journal(app){
  app.innerHTML=`<div class="eyebrow">Notes de terrain</div><h1 style="font:800 44px 'Barlow Condensed';margin:6px 0">LE JOURNAL.</h1><div class="stats"><div class="stat"><b>${entries.length}</b><small>Sorties</small></div><div class="stat"><b>${km.toFixed(1)}</b><small>Km parcourus</small></div><div class="stat"><b>${Math.round(minutes)}</b><small>Minutes</small></div></div><form class="card" id="entry-form"><h2 style="margin-top:0">Nouvelle sortie</h2><label>Date</label><input name="date" type="date" value="${iso(new Date())}" required><label>Type de séance</label><select name="type"><option>Course / marche</option><option>Course facile</option><option>Marche</option><option>Sortie libre</option></select><div class="row" style="gap:10px"><div style="flex:1"><label>Distance (km)</label><input name="km" type="number" step=".1" min="0" placeholder="3,5"></div><div style="flex:1"><label>Durée (min)</label><input name="minutes" type="number" step="1" min="0" placeholder="30"></div></div><label>Sensations / notes</label><textarea name="notes" rows="3" placeholder="Comment tu t'es senti ?"></textarea><button class="btn full">Enregistrer la sortie</button></form><h2>Historique</h2>${entries.length?entries.map(e=>`<div class="entry"><div class="row"><strong>${esc(e.type)}</strong><button class="btn ghost" data-delete="${e.id}">Supprimer</button></div><div class="tiny muted">${fmt(fromISO(e.date),{weekday:"long",day:"numeric",month:"long"})} · ${e.km||"—"} km · ${e.minutes||"—"} min</div>${e.notes?`<p class="tiny muted">${esc(e.notes)}</p>`:""}</div>`).join(""):`<div class="empty">Tes sorties apparaîtront ici.<br>Chaque foulée compte.</div>`}`;
  $("entry-form").onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);data.journal.unshift({id:Date.now(),date:f.get("date"),type:f.get("type"),km:f.get("km"),minutes:f.get("minutes"),notes:f.get("notes")});save();render()};document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>{data.journal=data.journal.filter(e=>String(e.id)!==b.dataset.delete);save();render()})
 }
-function journey(app){app.innerHTML=`<div class="eyebrow">The long game</div><h1 style="font:800 44px 'Barlow Condensed';margin:6px 0">VERS NYC 2028.</h1><p class="muted" style="font-size:13px;line-height:1.7">Les douze premières semaines sont le point de départ. La suite se construira selon ton niveau, ta récupération et ta régularité.</p>${[["01 · MAINTENANT","Apprendre à courir","12 semaines de course/marche jusqu'à 30–40 minutes de course facile."],["02 · 2027","Construire l'endurance","Allonger progressivement les sorties, viser 5 km puis 10 km."],["03 · DÉBUT 2028","Consolider","Stabiliser le volume et préparer une première distance intermédiaire."],["04 · ÉTÉ 2028","Préparation marathon","Plan spécifique, sorties longues et stratégie de ravitaillement."],["05 · NOVEMBRE 2028","New York City Marathon","Le cap : rejoindre Central Park et franchir la ligne d'arrivée."]].map((s,i)=>`<div class="card"><div class="eyebrow" style="color:var(--orange)">${s[0]}</div><h2 style="margin:5px 0">${s[1]}</h2><p class="muted tiny" style="line-height:1.6">${s[2]}</p></div>`).join("")}<div class="card soft"><div class="eyebrow">Tes données</div><p class="tiny muted">Tes séances cochées et ton journal sont enregistrés sur cet appareil. Tu peux exporter une sauvegarde pour les conserver ou les transférer.</p><button class="btn secondary full" id="export">Exporter ma sauvegarde</button><label style="margin-top:14px">Restaurer une sauvegarde JSON</label><input type="file" id="import-file" accept="application/json"></div><div class="card"><div class="row"><span class="tiny muted">Date de départ</span><button class="btn ghost" id="edit-date">Modifier</button></div><strong>${fmt(fromISO(data.start),{day:"numeric",month:"long",year:"numeric"})}</strong></div>`;
+function journey(app){app.innerHTML=`<div class="eyebrow">The long game</div><h1 style="font:800 44px 'Barlow Condensed';margin:6px 0">VERS NYC 2028.</h1><p class="muted" style="font-size:13px;line-height:1.7">Les douze premières semaines sont le point de départ.
+La suite se construira selon ton niveau, ta récupération et ta régularité.</p>${[["01 · MAINTENANT","Apprendre à courir","12 semaines de course/marche jusqu'à 30–40 minutes de course facile."],["02 · 2027","Construire l'endurance","Allonger progressivement les sorties, viser 5 km puis 10 km."],["03 · DÉBUT 2028","Consolider","Stabiliser le volume et préparer une première distance intermédiaire."],["04 · ÉTÉ 2028","Préparation marathon","Plan spécifique, sorties longues et stratégie de ravitaillement."],["05 · NOVEMBRE 2028","New York City Marathon","Le cap : rejoindre Central Park et franchir la ligne d'arrivée."]].map((s,i)=>`<div class="card"><div class="eyebrow" style="color:var(--orange)">${s[0]}</div><h2 style="margin:5px 0">${s[1]}</h2><p class="muted tiny" style="line-height:1.6">${s[2]}</p></div>`).join("")}<div class="card soft"><div class="eyebrow">Tes données</div><p class="tiny muted">Tes séances cochées et ton journal sont enregistrés sur cet appareil.
+Tu peux exporter une sauvegarde pour les conserver ou les transférer.</p><button class="btn secondary full" id="export">Exporter ma sauvegarde</button><label style="margin-top:14px">Restaurer une sauvegarde JSON</label><input type="file" id="import-file" accept="application/json"></div><div class="card"><div class="row"><span class="tiny muted">Date de départ</span><button class="btn ghost" id="edit-date">Modifier</button></div><strong>${fmt(fromISO(data.start),{day:"numeric",month:"long",year:"numeric"})}</strong></div>`;
  $("edit-date").onclick=changeDate;$("export").onclick=()=>{let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.href=u;a.download="run-to-nyc-sauvegarde.json";a.click();URL.revokeObjectURL(u)};$("import-file").onchange=async e=>{try{let v=JSON.parse(await e.target.files[0].text());if(!Array.isArray(v.done)||!Array.isArray(v.journal))throw 0;data={...data,...v};save();render();alert("Sauvegarde restaurée.")}catch(_){alert("Fichier de sauvegarde invalide.")}}
 }
 function changeDate(){let v=prompt("Nouvelle date de départ (AAAA-MM-JJ)",data.start);if(v&&/^\d{4}-\d\d-\d\d$/.test(v)&&!isNaN(fromISO(v).getTime())){data.start=v;save();render()}else if(v)alert("Date invalide.")}
@@ -110,7 +114,34 @@ function makePhases(s){let p=[];if(Array.isArray(s)){p.push({label:"Échauffemen
 function openTimer(w,d){sessionRef={w,d};let s=spec(w,d);phases=makePhases(s);phaseIndex=0;elapsed=0;remaining=phases[0].sec;running=false;$("timer-title").textContent=title(s);$("timer-kicker").textContent=`SEMAINE ${w} · ${days[d].toUpperCase()}`;$("timer-config").textContent=config(s)+(s.walk?"":" · 5 min avant et après");$("timer").classList.add("show");updateTimer()}
 function updateTimer(){let p=phases[phaseIndex];$("phase-label").textContent=p?.label||"Séance terminée";$("phase-label").className="timer-phase"+(p?.run?" run":"");$("clock").textContent=secFmt(remaining);$("timer-next").textContent=phases[phaseIndex+1]?`Ensuite : ${phases[phaseIndex+1].label} (${secFmt(phases[phaseIndex+1].sec)})`:phaseIndex>=phases.length?"Bravo, séance terminée !":"Dernière phase";let total=phases.reduce((a,p)=>a+p.sec,0),done=phases.slice(0,phaseIndex).reduce((a,p)=>a+p.sec,0)+(p?p.sec-remaining:0);$("timer-progress").style.width=(done/total*100)+"%";$("timer-toggle").textContent=phaseIndex>=phases.length?"TERMINÉ":running?"PAUSE":"REPRENDRE"}
 function beep(run){try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=run?880:520;g.gain.value=.12;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.22)}catch(e){}try{navigator.vibrate?.([180,80,180])}catch(e){}}
-function tick(){if(!running)return;remaining--;elapsed++;if(remaining<=0){phaseIndex++;if(phaseIndex>=phases.length){running=false;clearInterval(interval);interval=null;data.done=[...new Set([...data.done,id(sessionRef.w,sessionRef.d)])];save();beep(true);updateTimer();return}remaining=phases[phaseIndex].sec;beep(phases[phaseIndex].run)}updateTimer()}
+
+/* Fin de séance : coche la progression et crée une entrée de journal sans doublon. */
+function tick(){
+ if(!running)return;
+ remaining--;elapsed++;
+ if(remaining<=0){
+  phaseIndex++;
+  if(phaseIndex>=phases.length){
+   running=false;clearInterval(interval);interval=null;
+   const sessionId=id(sessionRef.w,sessionRef.d);
+   if(!data.done.includes(sessionId))data.done.push(sessionId);
+   if(!data.journal.some(entry=>entry.sessionId===sessionId)){
+    data.journal.push({
+     id:"timer-"+sessionId,
+     sessionId:sessionId,
+     date:iso(new Date()),
+     type:"Séance programme — Semaine "+sessionRef.w,
+     km:"",
+     minutes:Math.round(elapsed/60),
+     notes:"Séance terminée au chronomètre"
+    });
+   }
+   save();beep(true);updateTimer();return;
+  }
+  remaining=phases[phaseIndex].sec;beep(phases[phaseIndex].run)
+ }
+ updateTimer()
+}
 $("timer-toggle").onclick=()=>{if(phaseIndex>=phases.length){$("timer").classList.remove("show");render();return}if(running){running=false;clearInterval(interval);interval=null}else{running=true;beep(phases[phaseIndex].run);interval=setInterval(tick,1000)}updateTimer()};
 $("timer-reset").onclick=()=>{running=false;clearInterval(interval);interval=null;phaseIndex=0;elapsed=0;remaining=phases[0].sec;updateTimer();$("timer-toggle").textContent="DÉMARRER"};
 $("timer-close").onclick=()=>{running=false;clearInterval(interval);interval=null;$("timer").classList.remove("show");render()};
